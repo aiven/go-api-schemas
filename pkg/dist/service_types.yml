@@ -154,6 +154,18 @@ application:
                         max_length: 64
                         pattern: ^\S+( \S+)*$
                         example: Corporate Okta
+                  scopes:
+                    title: Aiven API scopes
+                    description: Optional. Aiven API scopes of the access token forwarded to the application in the X-Aiven-Access-Token header. When empty or absent, no token is forwarded.
+                    type: array
+                    items:
+                      type: string
+                      min_length: 1
+                      max_length: 64
+                      pattern: ^[A-Za-z0-9._:/+-]+$
+                    max_items: 10
+                    example:
+                      - projects:read
           max_items: 5
         restart_policy:
           title: Restart policy
@@ -1155,7 +1167,7 @@ grafana:
       example: grafana.example.org
     dashboard_previews_enabled:
       title: (DEPRECATED) Enable dashboard previews
-      description: 'DEPRECATED: dashboard previews were removed from Grafana upstream, so this setting no longer enables browsing of dashboards in grid (pictures) mode. On Grafana 11 and 12 it only enables the bundled image renderer plugin, which is not shipped with Grafana 13 and onward.'
+      description: 'DEPRECATED: setting has no effect. Dashboard previews were removed from Grafana upstream, and Aiven for Grafana no longer ships the image renderer plugin that this setting used to enable.'
       type: boolean
       example: false
     dashboard_scenes_enabled:
@@ -6710,6 +6722,18 @@ pg:
           minimum: "10"
           maximum: "200"
           example: "50"
+    pg_cron:
+      title: pg_cron extension configuration values
+      description: System-wide settings for the pg_cron extension
+      type: object
+      properties:
+        max_running_jobs:
+          title: cron.max_running_jobs
+          description: Maximum number of pg_cron jobs that can run concurrently. Only applied to services with the granite service architecture; legacy services accept the value but do not apply it. When omitted, PostgreSQL applies the pg_cron default for the active scheduler mode. Must not exceed max_worker_processes minus one. Changing this parameter causes a service restart.
+          type: integer
+          minimum: "1"
+          maximum: "287"
+          example: "10"
     pg_qualstats:
       is_deprecated: true
       deprecation_notice: This property is deprecated.
