@@ -179,10 +179,12 @@ application:
                 - value: none
                 - value: on-failure
         source:
-          title: Version control system information
-          type: object
+          title: Application source
+          description: A git source (the default when type is omitted) or an image source with type image.
           properties:
             branch:
+              is_deprecated: true
+              deprecation_notice: This property is deprecated.
               title: Branch name
               type: string
               min_length: 1
@@ -190,6 +192,8 @@ application:
               pattern: ^[a-zA-Z0-9\-_./]+$
               example: main
             build_path:
+              is_deprecated: true
+              deprecation_notice: This property is deprecated.
               title: Build context path
               description: Path of image build context. If set without containerfile_path, this will also be used to search for Containerfile/Dockerfile.
               type: string
@@ -198,12 +202,16 @@ application:
               pattern: '^(?:[a-zA-Z0-9\-_.]+(?: [a-zA-Z0-9\-_.]+)*|/)+$'
               example: main
             commit_sha:
+              is_deprecated: true
+              deprecation_notice: This property is deprecated.
               title: Commit SHA
               description: Full 40-character lowercase hex SHA of the commit to deploy. Without it, the HEAD of the configured branch is deployed; with it, this commit is deployed regardless of new pushes to the branch. Requires a VCS integration. Changing the branch clears it. Send null to clear on update; omit to leave unchanged.
               type: string
               pattern: ^[0-9a-f]{40}$
               example: 7fec93fe4ec0f95278976d8107b28d1c16c932da
             containerfile_path:
+              is_deprecated: true
+              deprecation_notice: This property is deprecated.
               title: Containerfile/Dockerfile path
               description: Path of Containerfile/Dockerfile in the source directory. Does not have to overlap with build_path. Send null to clear on update; omit to leave unchanged.
               type: string
@@ -212,6 +220,8 @@ application:
               pattern: '^(?:[a-zA-Z0-9\-_.]+(?: [a-zA-Z0-9\-_.]+)*|/)+$'
               example: ./Containerfile
             deployment_key:
+              is_deprecated: true
+              deprecation_notice: This property is deprecated.
               type: string
               min_length: 0
               max_length: 4096
@@ -226,6 +236,8 @@ application:
                 -----END OPENSSH PRIVATE KEY-----
               _secure: true
             remote_repository_id:
+              is_deprecated: true
+              deprecation_notice: This property is deprecated.
               title: Remote repository ID
               description: A remote repository ID, unique per VCS type
               type: string
@@ -234,6 +246,8 @@ application:
               pattern: ^[a-zA-Z0-9\-_{}]+$
               example: "1234567890"
             repository_url:
+              is_deprecated: true
+              deprecation_notice: This property is deprecated.
               title: Repository URL
               description: 'URL of the source repository. Not needed with a VCS integration: the API then sets it to the URL of the repository of remote_repository_id, and replaces a repository_url sent with it.'
               type: string
@@ -242,12 +256,59 @@ application:
               pattern: (^https://.+$)|(^git@.+$)|(^docker\.io/.+$)
               example: git@github.com:Aiven-Open/mcp-aiven.git
             vcs_integration_id:
+              is_deprecated: true
+              deprecation_notice: This property is deprecated.
               title: VCS integration ID
               type: string
               min_length: 1
               max_length: 64
               pattern: ^vcs[a-zA-Z0-9]*$
               example: vcs51174433e50
+          one_of:
+            - title: Image source
+              description: A prebuilt container image pulled from a public registry. The digest pins what runs; tags are not accepted.
+              type: object
+              required:
+                - type
+                - registry_host
+                - repository
+              properties:
+                digest:
+                  title: Image digest
+                  description: Digest of the image to run, sha256:<64 hex>. The API requires it for now.
+                  type: string
+                  max_length: 71
+                  pattern: ^sha256:[0-9a-f]{64}$
+                  example: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+                  user_error: 'Must be sha256: followed by 64 lowercase hex characters'
+                registry_host:
+                  title: Registry host
+                  description: Public registry the image is pulled from.
+                  type: string
+                  enum:
+                    - value: docker.io
+                    - value: gcr.io
+                    - value: ghcr.io
+                    - value: public.ecr.aws
+                    - value: quay.io
+                  example: ghcr.io
+                  user_error: 'Must be one of: docker.io, ghcr.io, quay.io, gcr.io, public.ecr.aws'
+                repository:
+                  title: Repository
+                  description: Repository path on the registry, lowercase, for example acme/api.
+                  type: string
+                  min_length: 1
+                  max_length: 256
+                  pattern: ^[a-z0-9]+([._-][a-z0-9]+)*(/[a-z0-9]+([._-][a-z0-9]+)*)*$
+                  example: acme/api
+                  user_error: 'Must be a lowercase repository path: segments of a-z and 0-9 separated by single ''.'', ''_'' or ''-'', joined by ''/'''
+                type:
+                  title: Source type
+                  type: string
+                  enum:
+                    - value: image
+                  example: image
+          user_error: Must be a git source or an image source with type image
     ip_filter:
       title: IP filter
       description: Allow incoming connections from CIDR address block, e.g. '10.20.0.0/16'
@@ -2992,6 +3053,13 @@ kafka_connect:
           minimum: "1"
           maximum: "2147483647"
           example: "10000"
+    kafka_connect_version:
+      title: Kafka Connect major version
+      type: string
+      enum:
+        - value: "3.9"
+        - value: "4.2"
+        - value: "4.3"
     plugin_versions:
       title: Kafka Connect plugins
       description: The plugin selected by the user
