@@ -154,6 +154,18 @@ application:
                         max_length: 64
                         pattern: ^\S+( \S+)*$
                         example: Corporate Okta
+                      shown_redirect_uris:
+                        title: Shown redirect URIs
+                        description: The redirect URIs that were displayed to the user for registering with the provider when this configuration was last saved. Console sends it back to tell whether Meta Core's current redirect URIs have changed since. When omitted, the stored list is kept.
+                        type: array
+                        items:
+                          type: string
+                          min_length: 1
+                          max_length: 2048
+                          pattern: ^https://\S+$
+                        max_items: 100
+                        example:
+                          - https://app-80.example.com/oauth2/callback
                   scopes:
                     title: Aiven API scopes
                     description: Optional. Aiven API scopes of the access token forwarded to the application in the X-Aiven-Access-Token header. When empty or absent, no token is forwarded.
