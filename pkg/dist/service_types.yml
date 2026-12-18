@@ -5230,7 +5230,7 @@ opensearch:
                   example: ip
         cluster.filecache.remote_data_ratio:
           title: The limit of how much total remote data can be referenced
-          description: Defines a limit of how much total remote data can be referenced as a ratio of the size of the disk reserved for the file cache. This is designed to be a safeguard to prevent oversubscribing a cluster. Must be at least 1. When unset, the OpenSearch default applies.
+          description: Controls the ratio of remote data to local disk cache for file caching in remote store configurations. This setting determines how much remote data is cached locally to improve performance. Higher values cache more data locally but consume more disk space.
           type: number
           minimum: "1"
           maximum: "100"
@@ -5559,10 +5559,10 @@ opensearch:
           max_items: 50
         node.search.cache.size:
           title: The limit of how much total remote data can be referenced
-          description: Defines a limit of how much total remote data can be referenced as a ratio of the size of the disk reserved for the file cache. This is designed to be a safeguard to prevent oversubscribing a cluster. Defaults to 5gb. Requires restarting all OpenSearch nodes.
+          description: Defines a limit of how much total remote data can be referenced as a ratio of the size of the disk reserved for the file cache. Requires restarting all OpenSearch nodes.
           type: string
-          pattern: \d+(?:b|kb|mb|gb|tb)
-          example: 5gb
+          pattern: '[1-9]\d*(?:b|kb|mb|gb|tb|%)'
+          example: 90%
         override_main_response_version:
           title: (DEPRECATED) compatibility.override_main_response_version
           description: Compatibility mode sets OpenSearch to report its version as 7.10 so clients continue to work. Default is false. Deprecated and ignored for service version 3.3 and higher.
